@@ -15,6 +15,7 @@
   - Animaciones (Glassmorphism en la cabecera, botones dinámicos).
 - **PWA y Modo Offline:** Se transformó el proyecto en una Aplicación Web Progresiva (PWA). Se descargaron todas las imágenes de Unsplash y de Buale localmente (`/public/images/`) para garantizar que la app pueda instalarse y abrirse en "Modo Avión" sin requerir conexión a internet para la presentación.
 - **Despliegue:** Desplegado mediante Netlify Drop para instalar en el celular.
+- **Repositorio y Colaboración:** El código fuente se inicializó con Git y se subió a GitHub (repositorio público [ItsChrisPJ/buale-app-prototype](https://github.com/ItsChrisPJ/buale-app-prototype)) para compartirlo con otros desarrolladores y permitir su clonación.
 
 ---
 
