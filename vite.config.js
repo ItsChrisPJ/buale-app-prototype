@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'BUALE Mobile',
         short_name: 'BUALE',
         description: 'Prototipo de aplicación móvil de BUALE',
-        theme_color: '#ffffff',
-        background_color: '#f7f9fc',
+        theme_color: '#008F39',
+        background_color: '#008F39',
         display: 'standalone',
         icons: [
           {
