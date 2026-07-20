@@ -83,6 +83,14 @@ const SIDEBAR_MENU = [
 function App() {
   const [activeTab, setActiveTab] = useState('home'); // 'home', 'product', 'checkout', 'textPage'
   const [cart, setCart] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showStickyCart, setShowStickyCart] = useState(false);
+
+  const vibrate = (pattern = [50]) => {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(pattern);
+    }
+  };
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [checkoutState, setCheckoutState] = useState('idle');
   const [textPageTitle, setTextPageTitle] = useState('');
@@ -96,6 +104,7 @@ function App() {
   const [isSideMenuOpen, setIsSideMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
   
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(null);
   const [activeSubcategoryIndex, setActiveSubcategoryIndex] = useState(null);
@@ -165,7 +174,13 @@ function App() {
     }, 2500);
   };
 
-  const addToCart = (product) => {
+  const addToCart = (product, e) => {
+    vibrate([50]);
+    if (e) {
+      const btn = e.currentTarget;
+      btn.classList.add('animate-pop');
+      setTimeout(() => btn.classList.remove('animate-pop'), 300);
+    }
     const existing = cart.find(item => item.product.id === product.id);
     if (existing) {
       setCart(cart.map(item => item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item));
@@ -203,6 +218,10 @@ function App() {
 
   const toggleFavorite = (e) => {
     e.stopPropagation();
+    vibrate([50]);
+    const btn = e.currentTarget;
+    btn.classList.add('animate-pop');
+    setTimeout(() => btn.classList.remove('animate-pop'), 300);
     showToast('Agregado a tus favoritos ❤️');
   };
 
@@ -210,10 +229,18 @@ function App() {
     setIsSideMenuOpen(false);
     setIsCartOpen(false);
     setIsSearching(false);
+    window.scrollTo(0, 0);
+    setShowStickyCart(false);
+    
+    // Simulate Skeleton Loader
+    setIsLoading(true);
     setActiveTab(tab);
     if (tab === 'product' && data) setSelectedProduct(data);
     if (tab === 'textPage' && data) setTextPageTitle(data);
-    window.scrollTo(0, 0);
+    
+    setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
   };
 
   const handleSearchSubmit = (e) => {
@@ -266,6 +293,28 @@ function App() {
               </button>
             </div>
           )}
+        </div>
+      );
+      );
+    }
+
+    if (isLoading) {
+      return (
+        <div className="fade-in" style={{padding: '20px 15px', backgroundColor: 'var(--bg-color)', flex: 1, minHeight: '100vh'}}>
+           <div className="skeleton-box" style={{width: '60%', height: '24px', borderRadius: 8, margin: '15px 0 25px'}}></div>
+           <div className="product-grid" style={{paddingTop: 10}}>
+             {[1, 2, 3, 4].map(n => (
+               <div key={n} className="web-product-card" style={{boxShadow: 'none', background: '#fcfcfc', border: '1px solid var(--border)'}}>
+                 <div className="skeleton-box" style={{width: '100%', aspectRatio: '1', marginBottom: 10, borderRadius: '12px 12px 0 0'}}></div>
+                 <div style={{padding: '12px', display: 'flex', flexDirection: 'column', gap: 8}}>
+                    <div className="skeleton-box" style={{width: '100%', height: '14px', borderRadius: 4}}></div>
+                    <div className="skeleton-box" style={{width: '70%', height: '14px', borderRadius: 4, marginBottom: 10}}></div>
+                    <div className="skeleton-box" style={{width: '50%', height: '20px', borderRadius: 4, marginBottom: 5}}></div>
+                    <div className="skeleton-box" style={{width: '100%', height: '36px', borderRadius: 8, marginTop: 'auto'}}></div>
+                 </div>
+               </div>
+             ))}
+           </div>
         </div>
       );
     }
@@ -375,36 +424,64 @@ function App() {
           </div>
         );
       } else if (textPageTitle.includes('Resultados') || textPageTitle.includes('Ofertas') || textPageTitle.includes('Tecno') || textPageTitle.includes('Seguros')) {
-        pageContent = (
-          <div>
-            <div className="filters-bar">
-              <span className="showing-text">Mostrando resultados para {textPageTitle}</span>
+        const query = textPageTitle.replace('Resultados para: ', '').trim().toLowerCase();
+        let filteredProducts = PRODUCTS;
+        if (textPageTitle.includes('Resultados para:')) {
+           filteredProducts = PRODUCTS.filter(p => p.name.toLowerCase().includes(query) || p.categoryPath.toLowerCase().includes(query));
+        } else {
+           filteredProducts = PRODUCTS.slice(0, 4);
+        }
+        
+        if (filteredProducts.length === 0) {
+          pageContent = (
+            <div className="empty-state-container fade-in" style={{minHeight: '50vh'}}>
+              <Search size={80} color="var(--text-muted)" className="empty-state-icon" />
+              <h3 className="empty-state-title">No hay resultados</h3>
+              <p className="empty-state-subtitle">No pudimos encontrar nada para "{query}". Prueba con otros términos o descubre nuestras sugerencias.</p>
+              <button className="web-add-cart-btn" style={{marginTop: 10, width: 'auto', padding: '12px 25px', borderRadius: 25}} onClick={(e) => {
+                const btn = e.currentTarget;
+                btn.classList.add('animate-pop');
+                setTimeout(() => {
+                  btn.classList.remove('animate-pop');
+                  navigateTo('home');
+                }, 300);
+              }}>
+                Descubrir Ofertas
+              </button>
             </div>
-            <div className="product-grid" style={{paddingTop: 10}}>
-              {PRODUCTS.slice(0, 4).map((item, i) => (
-                <div key={item.id} className="web-product-card">
-                  <div className="web-product-image" onClick={() => navigateTo('product', item)}>
-                    {item.discount && <div className="web-discount-badge">{item.discount}</div>}
-                    <button className="favorite-btn" onClick={toggleFavorite}><Heart size={14} /></button>
-                    <img src={item.img} alt={item.name} />
-                  </div>
-                  <div className="web-product-info">
-                    <h3 className="web-product-name" onClick={() => navigateTo('product', item)}>{item.name}</h3>
-                    <div className="web-product-prices" onClick={() => navigateTo('product', item)}>
-                      {item.priceFinal && (
-                        <div className="price-final">Normal: {formatPrice(item.priceFinal)}</div>
-                      )}
-                      {item.priceMembresia && (
-                        <div className="price-membresia">{formatPrice(item.priceMembresia)} <span className="cmr-tag">BUALE</span></div>
-                      )}
+          );
+        } else {
+          pageContent = (
+            <div>
+              <div className="filters-bar">
+                <span className="showing-text">Mostrando {filteredProducts.length} resultados para {textPageTitle.replace('Resultados para: ', '')}</span>
+              </div>
+              <div className="product-grid" style={{paddingTop: 10}}>
+                {filteredProducts.map((item, i) => (
+                  <div key={item.id} className="web-product-card">
+                    <div className="web-product-image" onClick={() => navigateTo('product', item)}>
+                      {item.discount && <div className="web-discount-badge">{item.discount}</div>}
+                      <button className="favorite-btn" onClick={toggleFavorite}><Heart size={14} /></button>
+                      <img src={item.img} alt={item.name} />
                     </div>
-                    <button className="web-add-cart-btn" onClick={() => addToCart(item)}>Agregar al carro</button>
+                    <div className="web-product-info">
+                      <h3 className="web-product-name" onClick={() => navigateTo('product', item)}>{item.name}</h3>
+                      <div className="web-product-prices" onClick={() => navigateTo('product', item)}>
+                        {item.priceFinal && (
+                          <div className="price-final">Normal: {formatPrice(item.priceFinal)}</div>
+                        )}
+                        {item.priceMembresia && (
+                          <div className="price-membresia">{formatPrice(item.priceMembresia)} <span className="cmr-tag">BUALE</span></div>
+                        )}
+                      </div>
+                      <button className="web-add-cart-btn" onClick={(e) => addToCart(item, e)}>Agregar al carro</button>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        );
+          );
+        }
       } else {
         pageContent = (
           <div style={{padding: '20px', color: 'var(--text-main)', lineHeight: 1.6}}>
@@ -460,11 +537,30 @@ function App() {
              <p className="detail-description-text">{selectedProduct.description}</p>
              
              <div className="detail-actions">
-               <button className="web-add-cart-btn-large" onClick={() => addToCart(selectedProduct)}>
+               <button className="web-add-cart-btn-large" onClick={(e) => addToCart(selectedProduct, e)}>
                   Añadir al carrito
                </button>
              </div>
           </div>
+
+          {/* Sticky Bottom Add To Cart */}
+          {showStickyCart && (
+            <div className="fade-in" style={{
+              position: 'fixed', bottom: 0, left: 0, width: '100%', 
+              background: 'white', padding: '10px 20px', paddingBottom: 'calc(10px + env(safe-area-inset-bottom))',
+              boxShadow: '0 -4px 15px rgba(0,0,0,0.1)', zIndex: 900,
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              borderTop: '1px solid var(--border)'
+            }}>
+              <div>
+                <div style={{fontSize: 12, fontWeight: 500, color: 'var(--text-main)', maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>{selectedProduct.name}</div>
+                <div style={{fontSize: 16, fontWeight: 800, color: 'var(--primary)'}}>{formatPrice(selectedProduct.priceMembresia || selectedProduct.priceFinal || selectedProduct.priceOferta)}</div>
+              </div>
+              <button className="web-add-cart-btn" style={{width: 'auto', padding: '10px 25px', borderRadius: 20}} onClick={(e) => addToCart(selectedProduct, e)}>
+                Comprar
+              </button>
+            </div>
+          )}
         </div>
       );
     }
@@ -682,7 +778,12 @@ function App() {
   }
 
   return (
-    <div className="app-container">
+    <div className="app-container" onScroll={(e) => {
+      if (activeTab === 'product') {
+        const scrollTop = e.target.scrollTop;
+        setShowStickyCart(scrollTop > 400);
+      }
+    }}>
 
 
       {/* Toast Notification */}
@@ -768,11 +869,20 @@ function App() {
         </div>
         <div className="cart-drawer-content">
           {cart.length === 0 ? (
-            <div className="empty-cart-drawer">
-              <ShoppingCart size={64} color="#d1d5db" style={{marginBottom: 20}} />
-              <p>No hay productos en el carrito.</p>
-              <button className="web-add-cart-btn" style={{marginTop: 20, width: 'auto', padding: '10px 20px', borderRadius: 8}} onClick={() => setIsCartOpen(false)}>
-                Seguir Comprando
+            <div className="empty-state-container fade-in">
+              <ShoppingBag size={80} color="var(--text-muted)" className="empty-state-icon" />
+              <h3 className="empty-state-title">Tu carrito está vacío</h3>
+              <p className="empty-state-subtitle">Miles de ofertas te esperan en nuestra tienda. ¡No te las pierdas!</p>
+              <button className="web-add-cart-btn" style={{marginTop: 10, width: 'auto', padding: '12px 25px', borderRadius: 25}} onClick={(e) => {
+                const btn = e.currentTarget;
+                btn.classList.add('animate-pop');
+                setTimeout(() => {
+                  btn.classList.remove('animate-pop');
+                  setIsCartOpen(false);
+                  navigateTo('home');
+                }, 300);
+              }}>
+                Descubrir Ofertas
               </button>
             </div>
           ) : (
@@ -821,7 +931,7 @@ function App() {
               <Menu size={26} color="white" />
             </button>
             
-            <div className="header-search-bar">
+            <div className="header-search-bar" style={{position: 'relative'}}>
                <form onSubmit={handleSearchSubmit}>
                  <Search size={18} className="header-search-icon" />
                  <input 
@@ -829,8 +939,22 @@ function App() {
                     placeholder="¿Qué buscas en Buale?" 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
+                    onFocus={() => setIsSearchFocused(true)}
+                    onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
                  />
                </form>
+               
+               {isSearchFocused && !searchQuery && (
+                 <div className="fade-in" style={{position: 'absolute', top: '100%', left: 0, right: 0, background: 'white', borderRadius: 12, padding: '15px 20px', marginTop: 10, boxShadow: '0 10px 25px rgba(0,0,0,0.15)', zIndex: 1000}}>
+                    <h4 style={{fontSize: 13, color: 'var(--text-muted)', marginBottom: 10}}>Búsquedas sugeridas</h4>
+                    <div className="trending-tags">
+                      <span className="trending-tag" onClick={() => { setSearchQuery('Estufas'); setTimeout(() => document.querySelector('form').requestSubmit(), 50); }}>🔥 Estufas</span>
+                      <span className="trending-tag" onClick={() => { setSearchQuery('Mantas'); setTimeout(() => document.querySelector('form').requestSubmit(), 50); }}>❄️ Mantas</span>
+                      <span className="trending-tag" onClick={() => { setSearchQuery('Tecnología'); setTimeout(() => document.querySelector('form').requestSubmit(), 50); }}>📱 Tecnología</span>
+                      <span className="trending-tag" onClick={() => { setSearchQuery('Mascotas'); setTimeout(() => document.querySelector('form').requestSubmit(), 50); }}>🐶 Mascotas</span>
+                    </div>
+                 </div>
+               )}
             </div>
             
             <div className="header-actions">
@@ -928,6 +1052,22 @@ function App() {
             </div>
           </div>
         </footer>
+      )}
+
+      {/* Floating Help Button */}
+      {activeTab !== 'checkout' && (
+        <div 
+          className="floating-help-btn"
+          onClick={(e) => {
+             vibrate([50]);
+             const btn = e.currentTarget;
+             btn.classList.add('animate-pop');
+             setTimeout(() => btn.classList.remove('animate-pop'), 300);
+             showToast('Un asesor se conectará pronto 👩‍💻');
+          }}
+        >
+          <HelpCircle size={28} />
+        </div>
       )}
     </div>
   );
