@@ -1,0 +1,1 @@
+if('serviceWorker' in navigator) {window.addEventListener('load', () => {navigator.serviceWorker.register('/buale-app-prototype/sw.js', { scope: '/buale-app-prototype/' })})}
