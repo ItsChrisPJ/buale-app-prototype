@@ -295,7 +295,6 @@ function App() {
           )}
         </div>
       );
-      );
     }
 
     if (isLoading) {
