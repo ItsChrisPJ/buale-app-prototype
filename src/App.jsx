@@ -6,7 +6,7 @@ import {
   Heart, Settings, Package, HelpCircle, ArrowLeft,
   Plus, Minus, Trash2, X, Star, Loader2, CheckCircle2, MessageCircle,
   MapPin, Gift, LogOut, CreditCard, Percent, Smartphone, ShoppingBag, Tag,
-  Snowflake, Warehouse, Zap, Blinds, Baby, Dog, Archive
+  Snowflake, Warehouse, Zap, Blinds, Baby, Dog, Archive, ScanLine
 } from 'lucide-react';
 import './index.css';
 
@@ -30,19 +30,19 @@ const PRODUCTS = [
 ];
 
 const CATEGORY_BANNERS = [
-  { id: 1, title: 'Liquidación Invierno', icon: Snowflake, gradient: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' },
-  { id: 2, title: 'Gran Bodegazo', icon: Warehouse, gradient: 'linear-gradient(135deg, #ef4444, #b91c1c)' },
-  { id: 3, title: 'Especial Electro', icon: Zap, gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' },
-  { id: 4, title: 'Gran Cortinazo', icon: Blinds, gradient: 'linear-gradient(135deg, #10b981, #047857)' },
-  { id: 5, title: 'Infantil', icon: Baby, gradient: 'linear-gradient(135deg, #f59e0b, #b45309)' },
-  { id: 6, title: 'Mascotas', icon: Dog, gradient: 'linear-gradient(135deg, #ec4899, #be185d)' },
-  { id: 7, title: 'Menaje', icon: Utensils, gradient: 'linear-gradient(135deg, #64748b, #334155)' },
-  { id: 8, title: 'Organización', icon: Archive, gradient: 'linear-gradient(135deg, #0ea5e9, #0369a1)' }
+  { id: 1, title: 'Liquidación Invierno', icon: Snowflake, gradient: 'linear-gradient(135deg, #3b82f6, #1d4ed8)', img: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 2, title: 'Gran Bodegazo', icon: Warehouse, gradient: 'linear-gradient(135deg, #ef4444, #b91c1c)', img: 'https://images.unsplash.com/photo-1586528116311-ad8ed7c83a77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 3, title: 'Especial Electro', icon: Zap, gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)', img: 'https://images.unsplash.com/photo-1550009158-9effb64fda70?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 4, title: 'Gran Cortinazo', icon: Blinds, gradient: 'linear-gradient(135deg, #10b981, #047857)', img: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 5, title: 'Infantil', icon: Baby, gradient: 'linear-gradient(135deg, #f59e0b, #b45309)', img: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 6, title: 'Mascotas', icon: Dog, gradient: 'linear-gradient(135deg, #ec4899, #be185d)', img: 'https://images.unsplash.com/photo-1583337130417-3346a1be7dee?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 7, title: 'Menaje', icon: Utensils, gradient: 'linear-gradient(135deg, #64748b, #334155)', img: 'https://images.unsplash.com/photo-1584285465223-38827e696238?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 8, title: 'Organización', icon: Archive, gradient: 'linear-gradient(135deg, #0ea5e9, #0369a1)', img: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }
 ];
 
 const ADS_BANNERS = [
-  { id: 1, title: 'ENVÍO GRATIS', subtitle: 'En compras sobre $30.000', icon: Package, gradient: 'linear-gradient(135deg, #10b981, #059669)' },
-  { id: 2, title: 'HASTA 12 CUOTAS', subtitle: 'Sin interés en toda la tienda', icon: CreditCard, gradient: 'linear-gradient(135deg, #3b82f6, #2563eb)' }
+  { id: 1, title: 'ENVÍO GRATIS', subtitle: 'En compras sobre $30.000', icon: Package, gradient: 'linear-gradient(135deg, rgba(16, 185, 129, 0.9), rgba(5, 150, 105, 0.9))', img: 'https://images.unsplash.com/photo-1586864387967-d02ef85d93e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' },
+  { id: 2, title: 'HASTA 12 CUOTAS', subtitle: 'Sin interés en toda la tienda', icon: CreditCard, gradient: 'linear-gradient(135deg, rgba(59, 130, 246, 0.9), rgba(37, 99, 235, 0.9))', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80' }
 ];
 
 const SIDEBAR_MENU = [
@@ -111,6 +111,7 @@ function App() {
   const [activeSubcategoryIndex, setActiveSubcategoryIndex] = useState(null);
 
   const [showSplash, setShowSplash] = useState(true);
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [showPush, setShowPush] = useState(false);
   const [activeBannerIndex, setActiveBannerIndex] = useState(0);
 
@@ -155,11 +156,12 @@ function App() {
 
   useEffect(() => {
     const timer1 = setTimeout(() => setShowSplash(false), 2000);
+    const timerWelcome = setTimeout(() => setShowWelcomeModal(true), 3500);
     const timer2 = setTimeout(() => { 
       setShowPush(true); 
       setTimeout(() => setShowPush(false), 8000); 
     }, 6000);
-    return () => { clearTimeout(timer1); clearTimeout(timer2); };
+    return () => { clearTimeout(timer1); clearTimeout(timerWelcome); clearTimeout(timer2); };
   }, []);
 
   const formatPrice = (price) => {
@@ -305,6 +307,31 @@ function App() {
       );
     }
 
+    if (activeTab === 'categories') {
+      return (
+        <div className="fade-in" style={{padding: '20px 15px', backgroundColor: 'var(--bg-color)', minHeight: '100vh'}}>
+          <h2 style={{fontSize: 22, fontWeight: 700, marginBottom: 20, color: 'var(--text-dark)'}}>Todas las Categorías</h2>
+          <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 15}}>
+            {SIDEBAR_MENU.map((cat, idx) => (
+              <div key={idx} className="category-card" onClick={() => navigateTo('textPage', `Resultados para: ${cat.title}`)} style={{cursor: 'pointer'}}>
+                <div style={{background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)', borderRadius: 12, padding: 20, color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: 120, boxShadow: '0 4px 15px rgba(0,0,0,0.1)', position: 'relative', overflow: 'hidden'}}>
+                  {idx === 0 && <BedDouble size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx === 1 && <Sofa size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx === 2 && <Utensils size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx === 3 && <Snowflake size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx === 4 && <Smartphone size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx === 5 && <Zap size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  {idx > 5 && <LayoutGrid size={40} style={{opacity: 0.8, marginBottom: 10}} />}
+                  <span style={{fontWeight: 600, fontSize: 13, textAlign: 'center', zIndex: 1}}>{cat.title}</span>
+                  <div style={{position: 'absolute', right: -20, bottom: -20, width: 80, height: 80, borderRadius: '50%', background: 'rgba(255,255,255,0.1)'}}></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
     if (isLoading) {
       return (
         <div className="fade-in" style={{padding: '20px 15px', backgroundColor: 'var(--bg-color)', flex: 1, minHeight: '100vh'}}>
@@ -428,6 +455,36 @@ function App() {
               </div>
               <p style={{fontSize: 12, color: 'var(--text-muted)'}}>Cubrecama Plush Deluxe Sherpa 1.5 Plazas</p>
             </div>
+          </div>
+        );
+      } else if (textPageTitle === 'Nuestras Tiendas') {
+        pageContent = (
+          <div className="fade-in" style={{padding: '20px', backgroundColor: 'var(--bg-color)', minHeight: '100vh'}}>
+             <div style={{background: 'white', borderRadius: 12, padding: 15, marginBottom: 20, boxShadow: '0 4px 15px rgba(0,0,0,0.05)'}}>
+               <div style={{background: '#e0e0e0', height: 200, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 15, position: 'relative', overflow: 'hidden'}}>
+                 <img src="https://images.unsplash.com/photo-1524661135-423995f22d0b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Mapa" style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.6}} />
+                 <MapPin size={40} color="var(--primary)" style={{position: 'absolute'}} />
+               </div>
+               <h3 style={{fontSize: 16, fontWeight: 700, color: 'var(--text-dark)', marginBottom: 5}}>Casa Matriz Santiago</h3>
+               <p style={{fontSize: 13, color: 'var(--text-muted)', marginBottom: 10}}>Av. Providencia 1234, Santiago</p>
+               <div style={{display: 'flex', gap: 10}}>
+                 <button className="web-add-cart-btn" style={{flex: 1, padding: '8px', fontSize: 13, borderRadius: 8, background: 'var(--secondary)'}} onClick={() => showToast('Abriendo Mapas...')}>Cómo llegar</button>
+                 <button className="web-add-cart-btn" style={{flex: 1, padding: '8px', fontSize: 13, borderRadius: 8, background: 'white', color: 'var(--primary)', border: '1px solid var(--primary)'}} onClick={() => showToast('Lunes a Viernes: 09:00 a 19:00')}>Horarios</button>
+               </div>
+             </div>
+             
+             <div style={{background: 'white', borderRadius: 12, padding: 15, boxShadow: '0 4px 15px rgba(0,0,0,0.05)'}}>
+               <div style={{background: '#e0e0e0', height: 120, borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 15, position: 'relative', overflow: 'hidden'}}>
+                 <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Tienda interior" style={{width: '100%', height: '100%', objectFit: 'cover', opacity: 0.7}} />
+                 <MapPin size={30} color="var(--primary)" style={{position: 'absolute'}} />
+               </div>
+               <h3 style={{fontSize: 16, fontWeight: 700, color: 'var(--text-dark)', marginBottom: 5}}>Sucursal Viña del Mar</h3>
+               <p style={{fontSize: 13, color: 'var(--text-muted)', marginBottom: 10}}>Av. Libertad 567, Viña del Mar</p>
+               <div style={{display: 'flex', gap: 10}}>
+                 <button className="web-add-cart-btn" style={{flex: 1, padding: '8px', fontSize: 13, borderRadius: 8, background: 'var(--secondary)'}} onClick={() => showToast('Abriendo Mapas...')}>Cómo llegar</button>
+                 <button className="web-add-cart-btn" style={{flex: 1, padding: '8px', fontSize: 13, borderRadius: 8, background: 'white', color: 'var(--primary)', border: '1px solid var(--primary)'}} onClick={() => showToast('Lunes a Viernes: 10:00 a 19:30')}>Horarios</button>
+               </div>
+             </div>
           </div>
         );
       } else if (textPageTitle.includes('Resultados') || textPageTitle.includes('Ofertas') || textPageTitle.includes('Tecno') || textPageTitle.includes('Seguros')) {
@@ -610,7 +667,8 @@ function App() {
               const IconComp = banner.icon;
               return (
                 <div key={idx} style={{ position: 'relative', width: `${100 / CATEGORY_BANNERS.length}%`, height: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: banner.gradient, zIndex: 1, opacity: 0.9}}></div>
+                  <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', backgroundImage: `url(${banner.img})`, backgroundSize: 'cover', backgroundPosition: 'center', zIndex: 0}}></div>
+                  <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: banner.gradient, zIndex: 1, opacity: 0.8}}></div>
                   <div style={{position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'white'}}>
                     <IconComp size={42} style={{ marginBottom: 10, filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.3))' }} />
                     <h2 style={{fontSize: 24, fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, marginBottom: 5, textAlign: 'center', lineHeight: 1.1, textShadow: '0 2px 5px rgba(0,0,0,0.3)'}}>
@@ -673,12 +731,10 @@ function App() {
                 key={ad.id}
                 onClick={() => navigateTo('textPage', ad.title)}
                 style={{
-                  background: ad.gradient,
+                  backgroundImage: `url(${ad.img})`,
+                  backgroundSize: 'cover',
+                  backgroundPosition: 'center',
                   borderRadius: 12,
-                  padding: '16px 20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 15,
                   color: 'white',
                   boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
                   cursor: 'pointer',
@@ -686,15 +742,18 @@ function App() {
                   overflow: 'hidden'
                 }}
               >
+                <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: ad.gradient, zIndex: 0}}></div>
                 <div style={{position: 'absolute', right: -10, top: -20, opacity: 0.15}}>
                   <AdIcon size={120} />
                 </div>
-                <div style={{ zIndex: 1, background: 'rgba(255,255,255,0.2)', padding: 10, borderRadius: 12 }}>
-                  <AdIcon size={28} color="white" />
-                </div>
-                <div style={{ zIndex: 1, display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 16, fontWeight: 900, fontStyle: 'italic', letterSpacing: 0.5 }}>{ad.title}</span>
-                  <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.9 }}>{ad.subtitle}</span>
+                <div style={{ zIndex: 1, display: 'flex', alignItems: 'center', gap: 15, padding: '16px 20px', width: '100%', position: 'relative' }}>
+                  <div style={{ background: 'rgba(255,255,255,0.2)', padding: 10, borderRadius: 12 }}>
+                    <AdIcon size={28} color="white" />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <span style={{ fontSize: 16, fontWeight: 900, fontStyle: 'italic', letterSpacing: 0.5 }}>{ad.title}</span>
+                    <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.9 }}>{ad.subtitle}</span>
+                  </div>
                 </div>
               </div>
             );
@@ -949,12 +1008,14 @@ function App() {
                  <Search size={18} className="header-search-icon" />
                  <input 
                     type="text" 
-                    placeholder="¿Qué buscas en Buale?" 
+                    placeholder="Buscar por nombre, SKU o código..." 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     onFocus={() => setIsSearchFocused(true)}
                     onBlur={() => setTimeout(() => setIsSearchFocused(false), 250)}
+                    style={{paddingRight: '40px'}}
                  />
+                 <ScanLine size={18} color="var(--text-muted)" style={{position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', cursor: 'pointer'}} onClick={(e) => { e.preventDefault(); showToast('Abriendo cámara del dispositivo...'); }} />
                </form>
                
                {isSearchFocused && !searchQuery && (
@@ -991,7 +1052,7 @@ function App() {
             <Home size={22} />
             <span className="bottom-tab-text">Inicio</span>
           </div>
-          <div className={`bottom-tab-item ${isSideMenuOpen ? 'active' : ''}`} onClick={() => setIsSideMenuOpen(true)}>
+          <div className={`bottom-tab-item ${activeTab === 'categories' ? 'active' : ''}`} onClick={() => navigateTo('categories')}>
             <LayoutGrid size={22} />
             <span className="bottom-tab-text">Categorías</span>
           </div>
@@ -1021,12 +1082,12 @@ function App() {
               <h4>Menú</h4>
               <ul>
                 <li onClick={() => navigateTo('textPage', 'Elige tu Membresía Buale')}>Elige tu Membresía Buale</li>
-                <li onClick={() => setIsSideMenuOpen(true)}>Categorías</li>
+                <li onClick={() => navigateTo('categories')}>Categorías</li>
                 <li onClick={() => navigateTo('textPage', 'Quienes Somos')}>Quienes Somos</li>
                 <li onClick={() => navigateTo('textPage', 'Política de Envío')}>Política de Envío</li>
                 <li onClick={() => navigateTo('textPage', 'Términos y Condiciones')}>Términos y Condiciones</li>
                 <li onClick={() => navigateTo('textPage', 'Mi Cuenta')}>Mi Cuenta</li>
-                <li onClick={() => navigateTo('textPage', 'Horarios de Tiendas')}>Horarios de Tiendas</li>
+                <li onClick={() => navigateTo('textPage', 'Nuestras Tiendas')}>Nuestras Tiendas</li>
               </ul>
             </div>
             <div className="footer-col">
@@ -1080,6 +1141,30 @@ function App() {
           }}
         >
           <HelpCircle size={28} />
+        </div>
+      )}
+
+      {/* Welcome Modal */}
+      {showWelcomeModal && (
+        <div className="checkout-overlay fade-in" style={{zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px'}}>
+          <div style={{background: 'white', borderRadius: 20, width: '100%', maxWidth: 400, overflow: 'hidden', position: 'relative', boxShadow: '0 20px 40px rgba(0,0,0,0.2)'}} className="pop-in">
+            <button onClick={() => setShowWelcomeModal(false)} style={{position: 'absolute', top: 15, right: 15, background: 'rgba(0,0,0,0.1)', border: 'none', borderRadius: '50%', width: 30, height: 30, display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 10, cursor: 'pointer'}}>
+              <X size={18} color="white" />
+            </button>
+            <div style={{height: 180, background: 'linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white', padding: 20, textAlign: 'center'}}>
+              <Gift size={50} style={{marginBottom: 15}} />
+              <h2 style={{fontSize: 22, fontWeight: 800, margin: 0}}>¡Bienvenido a Buale!</h2>
+            </div>
+            <div style={{padding: '30px 20px', textAlign: 'center'}}>
+              <p style={{fontSize: 16, color: 'var(--text-dark)', marginBottom: 20, fontWeight: 500}}>Regístrate hoy en la <strong style={{color: 'var(--primary)'}}>Membresía Buale</strong> y obtén precios exclusivos de inmediato.</p>
+              <button className="web-add-cart-btn" style={{width: '100%', padding: '15px', fontSize: 16, borderRadius: 12, marginBottom: 15}} onClick={() => { setShowWelcomeModal(false); navigateTo('textPage', 'Membresía BUALE'); }}>
+                Ver Beneficios
+              </button>
+              <div style={{fontSize: 13, color: 'var(--text-muted)', cursor: 'pointer', textDecoration: 'underline'}} onClick={() => setShowWelcomeModal(false)}>
+                Quizás más tarde
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>
