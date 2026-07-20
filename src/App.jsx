@@ -107,6 +107,7 @@ function App() {
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(null);
+  const [favorites, setFavorites] = useState([]);
   const [activeSubcategoryIndex, setActiveSubcategoryIndex] = useState(null);
 
   const [showSplash, setShowSplash] = useState(true);
@@ -216,13 +217,20 @@ function App() {
     }
   };
 
-  const toggleFavorite = (e) => {
+  const toggleFavorite = (product, e) => {
     e.stopPropagation();
     vibrate([50]);
     const btn = e.currentTarget;
     btn.classList.add('animate-pop');
     setTimeout(() => btn.classList.remove('animate-pop'), 300);
-    showToast('Agregado a tus favoritos ❤️');
+    
+    if (favorites.includes(product.id)) {
+      setFavorites(favorites.filter(id => id !== product.id));
+      showToast('Eliminado de favoritos 💔');
+    } else {
+      setFavorites([...favorites, product.id]);
+      showToast('Agregado a tus favoritos ❤️');
+    }
   };
 
   const navigateTo = (tab, data = null) => {
@@ -460,7 +468,9 @@ function App() {
                   <div key={item.id} className="web-product-card">
                     <div className="web-product-image" onClick={() => navigateTo('product', item)}>
                       {item.discount && <div className="web-discount-badge">{item.discount}</div>}
-                      <button className="favorite-btn" onClick={toggleFavorite}><Heart size={14} /></button>
+                      <button className="favorite-btn" onClick={(e) => toggleFavorite(item, e)}>
+                        <Heart size={14} fill={favorites.includes(item.id) ? "#ff4b4b" : "none"} color={favorites.includes(item.id) ? "#ff4b4b" : "currentColor"} />
+                      </button>
                       <img src={item.img} alt={item.name} />
                     </div>
                     <div className="web-product-info">
@@ -517,7 +527,9 @@ function App() {
           </div>
           <div className="detail-image-wrapper">
              {selectedProduct.discount && <div className="web-discount-badge">{selectedProduct.discount}</div>}
-             <button className="favorite-btn" onClick={toggleFavorite} style={{top: 15, right: 15, width: 40, height: 40}}><Heart size={20} /></button>
+             <button className="favorite-btn" onClick={(e) => toggleFavorite(selectedProduct, e)} style={{top: 15, right: 15, width: 40, height: 40}}>
+               <Heart size={20} fill={favorites.includes(selectedProduct.id) ? "#ff4b4b" : "none"} color={favorites.includes(selectedProduct.id) ? "#ff4b4b" : "currentColor"} />
+             </button>
              <img src={selectedProduct.img} alt={selectedProduct.name} />
           </div>
           <div className="detail-info-wrapper">
@@ -733,7 +745,9 @@ function App() {
             <div key={item.id} className="web-product-card">
               <div className="web-product-image" onClick={() => i < 10 ? navigateTo('product', item) : showToast('Esta página de producto no está disponible en la demo')}>
                 {item.discount && <div className="web-discount-badge">{item.discount}</div>}
-                <button className="favorite-btn" onClick={toggleFavorite}><Heart size={14} /></button>
+                <button className="favorite-btn" onClick={(e) => toggleFavorite(item, e)}>
+                  <Heart size={14} fill={favorites.includes(item.id) ? "#ff4b4b" : "none"} color={favorites.includes(item.id) ? "#ff4b4b" : "currentColor"} />
+                </button>
                 <img src={item.img} alt={item.name} />
               </div>
               <div className="web-product-info">
