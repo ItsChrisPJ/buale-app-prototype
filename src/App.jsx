@@ -5,7 +5,8 @@ import {
   BedDouble, Utensils, Bath, Sofa, ChevronRight, ChevronDown, ChevronUp,
   Heart, Settings, Package, HelpCircle, ArrowLeft,
   Plus, Minus, Trash2, X, Star, Loader2, CheckCircle2, MessageCircle,
-  MapPin, Gift, LogOut, CreditCard, Percent, Smartphone, ShoppingBag, Tag
+  MapPin, Gift, LogOut, CreditCard, Percent, Smartphone, ShoppingBag, Tag,
+  Snowflake, Warehouse, Zap, Blinds, Baby, Dog, Archive
 } from 'lucide-react';
 import './index.css';
 
@@ -18,9 +19,30 @@ const BASE_PRODUCTS = [
   { id: 6, name: 'Cubrecama Plush Deluxe Sherpa 1.5 Plazas / Menta - Doral', priceFinal: 23093, discount: '-30%', img: '/images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, CUBRECAMAS', description: 'Dale un toque fresco a tu habitación con este cubrecama color menta, ultra cálido.' },
 ];
 
+const MEMBERSHIPS = [
+  { id: 101, name: 'Membresía Golden – Precios Membresía y Acumulas el 2% de Pesos Buale', priceOferta: 49995, discount: '-50%', img: '/images/membresia_golden.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 2% en Pesos Buale.' },
+  { id: 102, name: 'Membresía Silver – Precios Membresía y Acumulas el 1% de Pesos Buale', priceOferta: 29995, discount: '-50%', img: '/images/membresia_silver.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 1% en Pesos Buale.' }
+];
+
 const PRODUCTS = [
   ...BASE_PRODUCTS,
-  ...BASE_PRODUCTS.map(p => ({ ...p, id: p.id + 6, name: p.name + ' (Variante)' }))
+  ...BASE_PRODUCTS.map(p => ({ ...p, id: p.id + 10, name: p.name + ' (Variante)' }))
+];
+
+const CATEGORY_BANNERS = [
+  { id: 1, title: 'Liquidación Invierno', icon: Snowflake, gradient: 'linear-gradient(135deg, #3b82f6, #1d4ed8)' },
+  { id: 2, title: 'Gran Bodegazo', icon: Warehouse, gradient: 'linear-gradient(135deg, #ef4444, #b91c1c)' },
+  { id: 3, title: 'Especial Electro', icon: Zap, gradient: 'linear-gradient(135deg, #8b5cf6, #6d28d9)' },
+  { id: 4, title: 'Gran Cortinazo', icon: Blinds, gradient: 'linear-gradient(135deg, #10b981, #047857)' },
+  { id: 5, title: 'Infantil', icon: Baby, gradient: 'linear-gradient(135deg, #f59e0b, #b45309)' },
+  { id: 6, title: 'Mascotas', icon: Dog, gradient: 'linear-gradient(135deg, #ec4899, #be185d)' },
+  { id: 7, title: 'Menaje', icon: Utensils, gradient: 'linear-gradient(135deg, #64748b, #334155)' },
+  { id: 8, title: 'Organización', icon: Archive, gradient: 'linear-gradient(135deg, #0ea5e9, #0369a1)' }
+];
+
+const ADS_BANNERS = [
+  { id: 1, title: 'ENVÍO GRATIS', subtitle: 'En compras sobre $30.000', icon: Package, gradient: 'linear-gradient(135deg, #10b981, #059669)' },
+  { id: 2, title: 'HASTA 12 CUOTAS', subtitle: 'Sin interés en toda la tienda', icon: CreditCard, gradient: 'linear-gradient(135deg, #3b82f6, #2563eb)' }
 ];
 
 const SIDEBAR_MENU = [
@@ -80,6 +102,46 @@ function App() {
 
   const [showSplash, setShowSplash] = useState(true);
   const [showPush, setShowPush] = useState(false);
+  const [activeBannerIndex, setActiveBannerIndex] = useState(0);
+
+  const touchStartX = React.useRef(null);
+  const touchEndX = React.useRef(null);
+  const isDragging = React.useRef(false);
+  const minSwipeDistance = 50;
+
+  const onTouchStart = (e) => {
+    isDragging.current = false;
+    touchEndX.current = null;
+    touchStartX.current = e.targetTouches ? e.targetTouches[0].clientX : e.clientX;
+  };
+
+  const onTouchMove = (e) => {
+    if (touchStartX.current !== null) {
+      touchEndX.current = e.targetTouches ? e.targetTouches[0].clientX : e.clientX;
+      if (Math.abs(touchStartX.current - touchEndX.current) > 10) {
+        isDragging.current = true;
+      }
+    }
+  };
+
+  const onTouchEndHandler = () => {
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const distance = touchStartX.current - touchEndX.current;
+    if (distance > minSwipeDistance) {
+      setActiveBannerIndex((prev) => (prev + 1) % CATEGORY_BANNERS.length);
+    } else if (distance < -minSwipeDistance) {
+      setActiveBannerIndex((prev) => (prev - 1 + CATEGORY_BANNERS.length) % CATEGORY_BANNERS.length);
+    }
+    touchStartX.current = null;
+    touchEndX.current = null;
+  };
+
+  useEffect(() => {
+    const bannerInterval = setInterval(() => {
+      setActiveBannerIndex((prev) => (prev + 1) % CATEGORY_BANNERS.length);
+    }, 4000);
+    return () => clearInterval(bannerInterval);
+  }, []);
 
   useEffect(() => {
     const timer1 = setTimeout(() => setShowSplash(false), 2000);
@@ -213,12 +275,29 @@ function App() {
 
       if (textPageTitle.includes('Membresía')) {
         pageContent = (
-          <div style={{padding: '20px', textAlign: 'center'}}>
-            <CreditCard size={64} color="var(--primary)" style={{marginBottom: 20}} />
-            <h3 style={{fontSize: 22, color: 'var(--text-dark)', marginBottom: 15}}>Tarjeta BUALE</h3>
-            <p style={{color: 'var(--text-muted)', marginBottom: 25}}>Disfruta de hasta 40% de descuento en vestuario y tecnología pagando con tu Tarjeta BUALE. Acumula puntos en todas tus compras.</p>
-            <button className="web-add-cart-btn" onClick={() => showToast('Iniciando solicitud...')}>Solicitar ahora 100% online</button>
-            <button className="web-add-cart-btn" style={{background: 'transparent', color: 'var(--primary)', border: '1px solid var(--primary)', marginTop: 15}} onClick={() => showToast('Redirigiendo al estado de cuenta...')}>Pagar mi tarjeta</button>
+          <div>
+            <div className="filters-bar" style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 20px', borderBottom: '1px solid var(--border)', fontSize: 13, color: 'var(--text-muted)', backgroundColor: 'var(--bg-color)' }}>
+              <span>Orden predeterminado <ChevronDown size={14} style={{verticalAlign: 'middle', marginLeft: 5}}/></span>
+              <span>Mostrando los 2 resultados</span>
+            </div>
+            <div className="product-grid" style={{paddingTop: 20}}>
+              {MEMBERSHIPS.map((item) => (
+                <div key={item.id} className="web-product-card" style={{ border: item.id === 101 ? '2px solid #D4AF37' : '2px solid #333' }}>
+                  <div className="web-product-image" onClick={() => navigateTo('product', item)}>
+                    {item.discount && <div className="web-discount-badge">{item.discount}</div>}
+                    <img src={item.img} alt={item.name} />
+                  </div>
+                  <div className="web-product-info" style={{ textAlign: 'center' }}>
+                    <p style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 8, letterSpacing: 1 }}>MEMBRESÍAS BUALE</p>
+                    <h3 className="web-product-name" style={{ fontSize: 13, minHeight: 40 }} onClick={() => navigateTo('product', item)}>{item.name}</h3>
+                    <div className="web-product-prices" style={{ display: 'flex', justifyContent: 'center', marginBottom: 15 }} onClick={() => navigateTo('product', item)}>
+                      <div className="price-oferta" style={{ color: 'red', fontSize: 14, fontWeight: 'bold' }}>Precio Oferta: {formatPrice(item.priceOferta)}</div>
+                    </div>
+                    <button className="web-add-cart-btn" style={{ backgroundColor: '#acc208' }} onClick={() => addToCart(item)}>Añadir al carrito</button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         );
       } else if (textPageTitle === 'Mi Cuenta') {
@@ -393,12 +472,66 @@ function App() {
     // Default 'home' view
     return (
       <div className="fade-in" style={{ backgroundColor: 'var(--bg-color)', paddingBottom: 20 }}>
-        <div className="home-banner" onClick={() => navigateTo('textPage', 'Cyber Invierno')} style={{cursor: 'pointer'}}>
-          <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)', zIndex: 1}}></div>
-          <div style={{position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'white'}}>
-             <h2 style={{fontSize: 28, fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, marginBottom: 5, color: '#38bdf8'}}>CYBER INVIERNO</h2>
-             <div style={{background: 'var(--secondary)', padding: '5px 15px', borderRadius: 20, fontWeight: 'bold', fontSize: 14, marginBottom: 10, boxShadow: '0 4px 10px rgba(255, 98, 0, 0.4)'}}>HASTA 60% OFF</div>
-             <p style={{fontSize: 13, fontWeight: 500}}>En Calefacción, Smart TV y Abrigo</p>
+        <div 
+          className="home-banner" 
+          onClick={(e) => { 
+            if (isDragging.current) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            navigateTo('textPage', CATEGORY_BANNERS[activeBannerIndex].title);
+          }} 
+          style={{cursor: 'pointer', overflow: 'hidden', userSelect: 'none', display: 'block', position: 'relative'}}
+          onTouchStart={onTouchStart}
+          onTouchMove={onTouchMove}
+          onTouchEnd={onTouchEndHandler}
+          onMouseDown={onTouchStart}
+          onMouseMove={onTouchMove}
+          onMouseUp={onTouchEndHandler}
+          onMouseLeave={onTouchEndHandler}
+        >
+          <div style={{
+            display: 'flex', 
+            width: `${CATEGORY_BANNERS.length * 100}%`,
+            height: '100%',
+            flexShrink: 0,
+            transform: `translateX(-${(activeBannerIndex * 100) / CATEGORY_BANNERS.length}%)`,
+            transition: 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)'
+          }}>
+            {CATEGORY_BANNERS.map((banner, idx) => {
+              const IconComp = banner.icon;
+              return (
+                <div key={idx} style={{ position: 'relative', width: `${100 / CATEGORY_BANNERS.length}%`, height: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                  <div style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: banner.gradient, zIndex: 1, opacity: 0.9}}></div>
+                  <div style={{position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', color: 'white'}}>
+                    <IconComp size={42} style={{ marginBottom: 10, filter: 'drop-shadow(0px 4px 6px rgba(0,0,0,0.3))' }} />
+                    <h2 style={{fontSize: 24, fontWeight: 900, fontStyle: 'italic', letterSpacing: 1, marginBottom: 5, textAlign: 'center', lineHeight: 1.1, textShadow: '0 2px 5px rgba(0,0,0,0.3)'}}>
+                      {banner.title.toUpperCase()}
+                    </h2>
+                    <div style={{background: 'var(--secondary)', padding: '5px 20px', borderRadius: 20, fontWeight: 'bold', fontSize: 13, marginTop: 10, boxShadow: '0 4px 10px rgba(0, 0, 0, 0.3)'}}>
+                      VER MÁS
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div style={{ position: 'absolute', bottom: 10, left: 0, width: '100%', display: 'flex', justifyContent: 'center', gap: 6, zIndex: 3 }}>
+            {CATEGORY_BANNERS.map((_, idx) => (
+              <div 
+                key={idx} 
+                style={{
+                  width: activeBannerIndex === idx ? 24 : 8,
+                  height: 8,
+                  borderRadius: 4,
+                  backgroundColor: 'white',
+                  opacity: activeBannerIndex === idx ? 1 : 0.4,
+                  transition: 'all 0.3s ease'
+                }}
+              />
+            ))}
           </div>
         </div>
 
@@ -425,6 +558,42 @@ function App() {
           </div>
         </div>
 
+        <div style={{ padding: '0 15px', marginBottom: '20px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {ADS_BANNERS.map((ad) => {
+            const AdIcon = ad.icon;
+            return (
+              <div 
+                key={ad.id}
+                onClick={() => navigateTo('textPage', ad.title)}
+                style={{
+                  background: ad.gradient,
+                  borderRadius: 12,
+                  padding: '16px 20px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 15,
+                  color: 'white',
+                  boxShadow: '0 4px 10px rgba(0,0,0,0.15)',
+                  cursor: 'pointer',
+                  position: 'relative',
+                  overflow: 'hidden'
+                }}
+              >
+                <div style={{position: 'absolute', right: -10, top: -20, opacity: 0.15}}>
+                  <AdIcon size={120} />
+                </div>
+                <div style={{ zIndex: 1, background: 'rgba(255,255,255,0.2)', padding: 10, borderRadius: 12 }}>
+                  <AdIcon size={28} color="white" />
+                </div>
+                <div style={{ zIndex: 1, display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontSize: 16, fontWeight: 900, fontStyle: 'italic', letterSpacing: 0.5 }}>{ad.title}</span>
+                  <span style={{ fontSize: 13, fontWeight: 500, opacity: 0.9 }}>{ad.subtitle}</span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
         <div className="flash-sales-container" style={{background: 'linear-gradient(to right, #FF416C, #FF4B2B)', padding: '15px', marginBottom: '20px', color: 'white'}}>
            <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15}}>
              <h3 style={{fontSize: 16, fontWeight: 800, fontStyle: 'italic', letterSpacing: 0.5}}>OFERTAS RELÁMPAGO ⚡</h3>
@@ -443,6 +612,24 @@ function App() {
              ))}
            </div>
         </div>
+
+        <div style={{ margin: '20px 15px', borderRadius: 12, background: 'linear-gradient(135deg, #111, #333)', padding: '20px 15px', color: 'white', boxShadow: '0 5px 15px rgba(0,0,0,0.3)' }}>
+           <h3 style={{ fontSize: 18, fontWeight: 'bold', marginBottom: 5, textAlign: 'center', color: '#D4AF37' }}>ÚNETE AL CLUB BUALE</h3>
+           <p style={{ fontSize: 13, textAlign: 'center', marginBottom: 20, color: '#ccc' }}>Adquiere tu membresía y obtén precios exclusivos de inmediato.</p>
+           <div style={{ display: 'flex', gap: 15, overflowX: 'auto', paddingBottom: 10, scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch' }}>
+             {MEMBERSHIPS.map((item) => (
+               <div key={item.id} style={{ minWidth: 260, background: 'white', borderRadius: 12, padding: 15, color: 'black', border: item.id === 101 ? '3px solid #D4AF37' : '3px solid #aaa', position: 'relative', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }} onClick={() => navigateTo('product', item)}>
+                 {item.discount && <div style={{ position: 'absolute', top: -10, right: -10, background: 'var(--primary)', color: 'white', padding: '4px 8px', borderRadius: 12, fontWeight: 'bold', fontSize: 11, border: '2px solid white', zIndex: 2 }}>{item.discount}</div>}
+                 <div style={{ position: 'relative', height: 200, marginBottom: 15 }}>
+                   <img src={item.img} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                 </div>
+                 <h4 style={{ fontSize: 14, fontWeight: 'bold', marginBottom: 8, height: 40, lineHeight: '1.2' }}>{item.name}</h4>
+                 <div style={{ color: 'red', fontWeight: 'bold', fontSize: 18, marginBottom: 15, textAlign: 'center' }}>{formatPrice(item.priceOferta)}</div>
+                 <button className="web-add-cart-btn" style={{ backgroundColor: '#acc208', width: '100%' }} onClick={(e) => { e.stopPropagation(); addToCart(item); }}>Añadir al carrito</button>
+               </div>
+             ))}
+           </div>
+         </div>
 
         <h3 className="section-title">Recomendados para ti</h3>
 
@@ -496,32 +683,7 @@ function App() {
 
   return (
     <div className="app-container">
-      {/* Dynamic Island */}
-      {!showSplash && (
-        <div 
-          className={`dynamic-island ${showPush ? 'expanded' : ''}`} 
-          onClick={() => { 
-            if (showPush) { 
-              setShowPush(false); 
-              navigateTo('textPage', 'Ofertas Exclusivas'); 
-            } else { 
-              setShowPush(true); 
-              setTimeout(() => setShowPush(false), 5000);
-            } 
-          }}
-        >
-          <div className="island-content-collapsed">
-            <div className="island-icon"></div> Buale
-          </div>
-          <div className="island-content-expanded">
-            <div className="island-logo-box">B</div>
-            <div className="island-text-wrapper">
-              <h4>App Buale</h4>
-              <p>Tienes 30% EXTRA en Invierno ❄️</p>
-            </div>
-          </div>
-        </div>
-      )}
+
 
       {/* Toast Notification */}
       <div className={`toast-container ${isToastVisible ? 'visible' : ''}`}>
