@@ -11,17 +11,17 @@ import {
 import './index.css';
 
 const BASE_PRODUCTS = [
-  { id: 1, name: 'Manta Plush Sherpa / Verde - Doral', priceOferta: 6990, priceMembresia: 6490, discount: null, img: '/images/manta.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Manta extra suave ideal para las noches frías. Material de alta calidad con textura plush sherpa.' },
-  { id: 2, name: 'Frazada Softly 1.5 Plazas / Blanco - Doral', priceFinal: 6392, img: '/images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, FRAZADAS', description: 'Frazada ligera y abrigadora, perfecta para tu cama de 1.5 plazas. Color blanco que combina con todo.' },
-  { id: 3, name: 'Manta Chiporro Jacquard Deluxe / Azul Piedra - Doral', priceOferta: 4990, priceMembresia: 3990, discount: null, img: '/images/bano.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Experimenta la máxima comodidad con nuestra manta de chiporro jacquard.' },
-  { id: 4, name: 'Manta Chiporro Jacquard Deluxe / Beige - Doral', priceOferta: 4990, priceMembresia: 3990, discount: null, img: '/images/living.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Elegancia y calor en un solo producto. Tonalidad beige para cualquier ambiente.' },
-  { id: 5, name: 'Cubrecama Plush Deluxe Sherpa 1.5 Plazas / Gris - Doral', priceFinal: 23093, discount: '-30%', img: '/images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, CUBRECAMAS', description: 'Cubrecama de lujo con reverso de sherpa. Mantente abrigado con el mejor estilo.' },
-  { id: 6, name: 'Cubrecama Plush Deluxe Sherpa 1.5 Plazas / Menta - Doral', priceFinal: 23093, discount: '-30%', img: '/images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, CUBRECAMAS', description: 'Dale un toque fresco a tu habitación con este cubrecama color menta, ultra cálido.' },
+  { id: 1, name: 'Manta Plush Sherpa / Verde - Doral', priceOferta: 6990, priceMembresia: 6490, discount: null, img: 'images/manta.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Manta extra suave ideal para las noches frías. Material de alta calidad con textura plush sherpa.' },
+  { id: 2, name: 'Frazada Softly 1.5 Plazas / Blanco - Doral', priceFinal: 6392, img: 'images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, FRAZADAS', description: 'Frazada ligera y abrigadora, perfecta para tu cama de 1.5 plazas. Color blanco que combina con todo.' },
+  { id: 3, name: 'Manta Chiporro Jacquard Deluxe / Azul Piedra - Doral', priceOferta: 4990, priceMembresia: 3990, discount: null, img: 'images/bano.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Experimenta la máxima comodidad con nuestra manta de chiporro jacquard.' },
+  { id: 4, name: 'Manta Chiporro Jacquard Deluxe / Beige - Doral', priceOferta: 4990, priceMembresia: 3990, discount: null, img: 'images/living.jpg', categoryPath: 'COLECCIÓN INVIERNO, MANTAS', description: 'Elegancia y calor en un solo producto. Tonalidad beige para cualquier ambiente.' },
+  { id: 5, name: 'Cubrecama Plush Deluxe Sherpa 1.5 Plazas / Gris - Doral', priceFinal: 23093, discount: '-30%', img: 'images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, CUBRECAMAS', description: 'Cubrecama de lujo con reverso de sherpa. Mantente abrigado con el mejor estilo.' },
+  { id: 6, name: 'Cubrecama Plush Deluxe Sherpa 1.5 Plazas / Menta - Doral', priceFinal: 23093, discount: '-30%', img: 'images/dormitorio.jpg', categoryPath: 'COLECCIÓN INVIERNO, CUBRECAMAS', description: 'Dale un toque fresco a tu habitación con este cubrecama color menta, ultra cálido.' },
 ];
 
 const MEMBERSHIPS = [
-  { id: 101, name: 'Membresía Golden – Precios Membresía y Acumulas el 2% de Pesos Buale', priceOferta: 49995, discount: '-50%', img: '/images/membresia_golden.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 2% en Pesos Buale.' },
-  { id: 102, name: 'Membresía Silver – Precios Membresía y Acumulas el 1% de Pesos Buale', priceOferta: 29995, discount: '-50%', img: '/images/membresia_silver.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 1% en Pesos Buale.' }
+  { id: 101, name: 'Membresía Golden – Precios Membresía y Acumulas el 2% de Pesos Buale', priceOferta: 49995, discount: '-50%', img: 'images/membresia_golden.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 2% en Pesos Buale.' },
+  { id: 102, name: 'Membresía Silver – Precios Membresía y Acumulas el 1% de Pesos Buale', priceOferta: 29995, discount: '-50%', img: 'images/membresia_silver.jpg', categoryPath: 'MEMBRESÍAS BUALE', description: 'Obtén precios exclusivos y acumula el 1% en Pesos Buale.' }
 ];
 
 const PRODUCTS = [
